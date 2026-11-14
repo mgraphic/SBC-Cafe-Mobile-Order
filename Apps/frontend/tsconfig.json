@@ -18,7 +18,7 @@
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
     "paths": {
-      "shared-lib": ["./dist/shared-lib"]
+      "shared-lib": ["./projects/shared-lib/src/public-api.ts"]
     },
     "importHelpers": true,
     "target": "ES2022",
