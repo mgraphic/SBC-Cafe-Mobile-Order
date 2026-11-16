@@ -13,6 +13,15 @@
 
     .user-info {
       margin-left: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      line-height: 0.5rem;
+
+      a {
+        font-size: 0.8rem;
+      }
     }
 
     ::ng-deep {

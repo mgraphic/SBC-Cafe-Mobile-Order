@@ -2,23 +2,24 @@
   <section class="header">
     <nav>
       @if (userService.isLoggedInSignal()) {
-        <a routerLink="/change-password">Change Password</a> |
         <a routerLink="/dashboard">Dashboard</a> |
-        <a routerLink="/user-logs">User Service Logs</a> |
         <a routerLink="/user-management">User Management</a> |
+        <a routerLink="/user-logs">User Service Logs</a> |
         @if (environment.devMode) {
           <a routerLink="/toast-test">Toast Test</a> |
-          <a routerLink="/orders-test">Orders Test</a> |
+          <a routerLink="/orders-test">Orders Test</a>
         }
-        <a routerLink="/logout">Logout</a>
-      } @else {
-        <a routerLink="/login">Login</a>
       }
     </nav>
 
     @if (user()) {
       <div class="user-info">
         {{ user()?.firstName }} {{ user()?.lastName }}
+
+        @if (userService.isLoggedInSignal()) {
+          <a routerLink="/logout">Logout</a>
+          <a routerLink="/change-password">Change Password</a>
+        }
       </div>
 
       <div class="on-duty">
@@ -46,12 +47,17 @@
           }
         </mat-select>
       </div>
+    } @else {
+      <div class="user-info">
+        <a routerLink="/login">Login</a>
+      </div>
     }
 
     @if (userService.isLoggedInSignal()) {
       <div class="store-status">
         <button
           class="btn"
+          [disabled]="!this.userService.hasRole('ADMIN')"
           [ngClass]="{ 'btn-danger': !isOpen(), 'btn-success': isOpen() }"
           (click)="toggleStoreOpen(); $event.preventDefault()"
         >
