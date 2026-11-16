@@ -36,7 +36,6 @@ import {
 import { toObservable } from '@angular/core/rxjs-interop';
 import {
   debounceTime,
-  filter,
   map,
   skip,
   Subject,
@@ -143,10 +142,15 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Login replaces the socket, so listeners must be registered again
     this.authService.isLoggedIn$
-      .pipe(skip(1), filter(Boolean), takeUntil(this.destroySubject))
-      .subscribe(() => {
-        this.newOrderListener?.off();
-        this.registerRealtimeListeners();
+      .pipe(skip(1), takeUntil(this.destroySubject))
+      .subscribe((isLoggedIn) => {
+        // Update the user signal whenever login state changes
+        this.user.set(this.authService.getUser());
+
+        if (isLoggedIn) {
+          this.newOrderListener?.off();
+          this.registerRealtimeListeners();
+        }
       });
 
     // Fetch initial staff on duty list
