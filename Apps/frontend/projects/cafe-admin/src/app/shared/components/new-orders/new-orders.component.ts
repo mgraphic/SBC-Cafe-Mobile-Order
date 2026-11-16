@@ -2,7 +2,7 @@ import { BooleanInput } from '@angular/cdk/coercion';
 import { DatePipe } from '@angular/common';
 import { NgbModal, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
 import { ToastService } from '../../../../../../shared-lib/src/lib/services/toast.service';
-import { take } from 'rxjs/operators';
+import { takeUntil, take } from 'rxjs/operators';
 import {
   Component,
   computed,
@@ -13,6 +13,7 @@ import {
   effect,
   untracked,
   OnInit,
+  OnDestroy,
   DestroyRef,
   viewChild,
   TemplateRef,
@@ -34,12 +35,13 @@ import {
   FormatPhoneNumberPipe,
   PaginatedComponent,
 } from 'shared-lib';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { RealtimeService } from '../../../../../../shared-lib/src/public-api';
 import { CountTimerComponent } from '../count-timer/count-timer.component';
 import { UserService } from '../../../../../../shared-lib/src/lib/services/user.service';
 import { ModalComponent } from '../modal/modal.component';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-new-orders',
@@ -56,7 +58,7 @@ import { ModalComponent } from '../modal/modal.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './new-orders.component.scss',
 })
-export class NewOrdersComponent implements OnInit {
+export class NewOrdersComponent implements OnInit, OnDestroy {
   public readonly showItems = input<BooleanInput>(false);
   public readonly showTimer = input<BooleanInput>(false);
 
@@ -89,6 +91,8 @@ export class NewOrdersComponent implements OnInit {
   private readonly realtimeService = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
+  private readonly destroy$ = new Subject<void>();
 
   public constructor() {
     effect(() => {
@@ -107,6 +111,21 @@ export class NewOrdersComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.authService.isLoggedIn$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((isLoggedIn) => {
+        if (isLoggedIn) {
+          this.setupRealtimeListeners();
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private setupRealtimeListeners(): void {
     this.realtimeService.onReady(() => {
       this.realtimeService.joinNewOrderAlert();
       this.realtimeService
