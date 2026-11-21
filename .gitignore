@@ -1,5 +1,5 @@
 # Project specific
-notes.txt
+notes*.txt
 .env
 
 # Generated environment files
