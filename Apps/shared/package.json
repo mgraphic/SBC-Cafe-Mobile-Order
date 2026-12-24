@@ -74,7 +74,7 @@
         "ts-jest": "^29.3.2",
         "ts-loader": "^9.5.2",
         "ts-node": "^10.9.2",
-        "tsup": "^8.5.0",
+        "tsup": "^9.0.0",
         "typescript": "^5.8.2",
         "webpack": "^5.99.9",
         "webpack-cli": "^6.0.1"
